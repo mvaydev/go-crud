@@ -1,8 +1,16 @@
 package main
 
 import (
+	"os"
+	"os/signal"
+	"syscall"
+
+	"github.com/gofiber/fiber/v3"
 	"github.com/jmoiron/sqlx"
+	"github.com/mvaydev/go-crud/internal/apis"
 	"github.com/mvaydev/go-crud/internal/config"
+	"github.com/mvaydev/go-crud/internal/repository"
+	"github.com/mvaydev/go-crud/internal/service"
 	"go.uber.org/zap"
 	_ "modernc.org/sqlite"
 )
@@ -15,10 +23,34 @@ func main() {
 	defer logger.Sync()
 
 	if err != nil {
-		logger.Fatal("cannot connect to database", zap.Error(err))
+		logger.Fatal("Cannot connect to database", zap.Error(err))
 	}
 
 	defer db.Close()
 
-	logger.Info("Hello, World!")
+	app := fiber.New()
+
+	postRepository := repository.NewSQLitePostRepository(db)
+	postService := service.NewPostService(postRepository)
+	postHandler := apis.NewPostHandler(postService, logger)
+	postGroup := app.Group("/post")
+	postGroup.Get("/", postHandler.HandleGetAll)
+
+	// Start server in a goroutine
+	go func() {
+		if err := app.Listen(cfg.Host); err != nil {
+			logger.Error("Starting server", zap.Error(err))
+		}
+	}()
+
+	// Wait for interrupt signal
+	quit := make(chan os.Signal, 1)
+	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
+	<-quit
+
+	logger.Info("Shutting down server...")
+	if err := app.Shutdown(); err != nil {
+		logger.Fatal("Server shutdown failed", zap.Error(err))
+	}
+	logger.Info("Server stopped gracefully")
 }
