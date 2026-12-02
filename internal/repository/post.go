@@ -2,19 +2,18 @@ package repository
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/jmoiron/sqlx"
 	"github.com/mvaydev/go-crud/internal/domain"
-	"go.uber.org/zap"
 )
 
 type SQLitePostRepository struct {
-	db  *sqlx.DB
-	log *zap.Logger
+	db *sqlx.DB
 }
 
-func NewSQLitePostRepository(db *sqlx.DB, log *zap.Logger) *SQLitePostRepository {
-	return &SQLitePostRepository{db: db, log: log}
+func NewSQLitePostRepository(db *sqlx.DB) *SQLitePostRepository {
+	return &SQLitePostRepository{db: db}
 }
 
 func (r *SQLitePostRepository) List(ctx context.Context) ([]domain.Post, error) {
@@ -22,8 +21,8 @@ func (r *SQLitePostRepository) List(ctx context.Context) ([]domain.Post, error) 
 
 	err := r.db.SelectContext(ctx, &posts, "SELECT * FROM post")
 	if err != nil {
-		r.log.Error("error while selecting posts:", zap.Error(err))
+		return posts, fmt.Errorf("SQLitePostRepository.List: %w", err)
 	}
 
-	return posts, err
+	return posts, nil
 }
