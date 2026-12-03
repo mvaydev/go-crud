@@ -1,4 +1,4 @@
-package repository
+package sqlite
 
 import (
 	"context"
@@ -10,15 +10,15 @@ import (
 	"github.com/mvaydev/go-crud/internal/domain"
 )
 
-type SQLitePostRepository struct {
+type PostRepository struct {
 	db *sqlx.DB
 }
 
-func NewSQLitePostRepository(db *sqlx.DB) *SQLitePostRepository {
-	return &SQLitePostRepository{db: db}
+func NewPostRepository(db *sqlx.DB) *PostRepository {
+	return &PostRepository{db: db}
 }
 
-func (r *SQLitePostRepository) List(ctx context.Context) ([]domain.Post, error) {
+func (r *PostRepository) List(ctx context.Context) ([]domain.Post, error) {
 	posts := []domain.Post{}
 
 	err := r.db.SelectContext(ctx, &posts, "SELECT * FROM post")
@@ -29,7 +29,7 @@ func (r *SQLitePostRepository) List(ctx context.Context) ([]domain.Post, error) 
 	return posts, nil
 }
 
-func (r *SQLitePostRepository) Find(ctx context.Context, id uint) (domain.Post, error) {
+func (r *PostRepository) Find(ctx context.Context, id uint) (domain.Post, error) {
 	var post domain.Post
 	err := r.db.GetContext(ctx, &post, "SELECT * FROM post WHERE id = $1", id)
 
@@ -43,7 +43,7 @@ func (r *SQLitePostRepository) Find(ctx context.Context, id uint) (domain.Post, 
 	return post, nil
 }
 
-func (r *SQLitePostRepository) Insert(ctx context.Context, post domain.Post) error {
+func (r *PostRepository) Insert(ctx context.Context, post domain.Post) error {
 	_, err := r.db.NamedExecContext(ctx, "INSERT INTO post (title, body) VALUES (:title, :body)", post)
 
 	if err != nil {
@@ -53,7 +53,7 @@ func (r *SQLitePostRepository) Insert(ctx context.Context, post domain.Post) err
 	return nil
 }
 
-func (r *SQLitePostRepository) Delete(ctx context.Context, id uint) error {
+func (r *PostRepository) Delete(ctx context.Context, id uint) error {
 	_, err := r.db.ExecContext(ctx, "DELETE FROM post WHERE id = $1", id)
 
 	if err != nil {

@@ -11,7 +11,7 @@ import (
 	"github.com/jmoiron/sqlx"
 	"github.com/mvaydev/go-crud/internal/config"
 	"github.com/mvaydev/go-crud/internal/handler"
-	"github.com/mvaydev/go-crud/internal/repository"
+	"github.com/mvaydev/go-crud/internal/repository/sqlite"
 	"github.com/mvaydev/go-crud/internal/service"
 	"go.uber.org/zap"
 	_ "modernc.org/sqlite"
@@ -63,7 +63,7 @@ func main() {
 		},
 	})
 
-	postRepository := repository.NewSQLitePostRepository(db)
+	postRepository := sqlite.NewPostRepository(db)
 	postService := service.NewPostService(postRepository)
 	postHandler := handler.NewPostHandler(postService)
 	postGroup := app.Group("/post")
