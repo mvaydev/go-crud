@@ -23,11 +23,11 @@ type PostHandler struct {
 	service postService
 }
 
-func NewPostHandler(service postService) *PostHandler {
+func NewPost(service postService) *PostHandler {
 	return &PostHandler{service: service}
 }
 
-func (h *PostHandler) HandleGetAll(c fiber.Ctx) error {
+func (h *PostHandler) GetAll(c fiber.Ctx) error {
 	posts, err := h.service.GetAll(c.Context())
 
 	if err != nil {
@@ -37,7 +37,7 @@ func (h *PostHandler) HandleGetAll(c fiber.Ctx) error {
 	return c.JSON(posts)
 }
 
-func (h *PostHandler) HandleGetByID(c fiber.Ctx) error {
+func (h *PostHandler) GetByID(c fiber.Ctx) error {
 	param := struct {
 		ID uint `uri:"id"`
 	}{}
@@ -59,7 +59,7 @@ func (h *PostHandler) HandleGetByID(c fiber.Ctx) error {
 	return c.JSON(post)
 }
 
-func (h *PostHandler) HandleCreatePost(c fiber.Ctx) error {
+func (h *PostHandler) Create(c fiber.Ctx) error {
 	post := dto.CreatePostDTO{}
 
 	if err := c.Bind().Body(&post); err != nil {
@@ -76,7 +76,7 @@ func (h *PostHandler) HandleCreatePost(c fiber.Ctx) error {
 	return c.SendStatus(fiber.StatusCreated)
 }
 
-func (h *PostHandler) HandleDeleteByID(c fiber.Ctx) error {
+func (h *PostHandler) Delete(c fiber.Ctx) error {
 	param := struct {
 		ID uint `uri:"id"`
 	}{}
@@ -98,7 +98,7 @@ func (h *PostHandler) HandleDeleteByID(c fiber.Ctx) error {
 	return c.SendStatus(fiber.StatusNoContent)
 }
 
-func (h *PostHandler) HandleUpdatePost(c fiber.Ctx) error {
+func (h *PostHandler) Update(c fiber.Ctx) error {
 	param := struct {
 		ID uint `uri:"id"`
 	}{}

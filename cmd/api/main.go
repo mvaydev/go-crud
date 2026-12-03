@@ -63,15 +63,15 @@ func main() {
 		},
 	})
 
-	postRepository := sqlite.NewPostRepository(db)
-	postService := service.NewPostService(postRepository)
-	postHandler := handler.NewPostHandler(postService)
+	postRepository := sqlite.NewPost(db)
+	postService := service.NewPost(postRepository)
+	postHandler := handler.NewPost(postService)
 	postGroup := app.Group("/post")
-	postGroup.Get("/", postHandler.HandleGetAll)
-	postGroup.Get("/:id", postHandler.HandleGetByID)
-	postGroup.Post("/", postHandler.HandleCreatePost)
-	postGroup.Delete("/:id", postHandler.HandleDeleteByID)
-	postGroup.Patch("/:id", postHandler.HandleUpdatePost)
+	postGroup.Get("/", postHandler.GetAll)
+	postGroup.Get("/:id", postHandler.GetByID)
+	postGroup.Post("/", postHandler.Create)
+	postGroup.Delete("/:id", postHandler.Delete)
+	postGroup.Patch("/:id", postHandler.Update)
 
 	// Start server in a goroutine
 	go func() {

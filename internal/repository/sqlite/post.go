@@ -14,7 +14,7 @@ type PostRepository struct {
 	db *sqlx.DB
 }
 
-func NewPostRepository(db *sqlx.DB) *PostRepository {
+func NewPost(db *sqlx.DB) *PostRepository {
 	return &PostRepository{db: db}
 }
 
