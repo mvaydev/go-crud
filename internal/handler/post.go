@@ -16,6 +16,7 @@ type postService interface {
 	GetByID(ctx context.Context, id uint) (domain.Post, error)
 	Create(ctx context.Context, post domain.Post) error
 	Delete(ctx context.Context, id uint) error
+	Update(ctx context.Context, post domain.PostUpdate) error
 }
 
 type PostHandler struct {
@@ -92,6 +93,31 @@ func (h *PostHandler) HandleDeleteByID(c fiber.Ctx) error {
 		}
 
 		return err
+	}
+
+	return c.SendStatus(fiber.StatusNoContent)
+}
+
+func (h *PostHandler) HandleUpdatePost(c fiber.Ctx) error {
+	param := struct {
+		ID uint `uri:"id"`
+	}{}
+	post := dto.UpdatePostDTO{}
+
+	if err := c.Bind().URI(&param); err != nil {
+		return c.Error(fiber.StatusBadRequest, "Wrong ID")
+	}
+
+	if err := c.Bind().Body(&post); err != nil {
+		if out := util.MapValidationErrors(err); out != nil {
+			return c.Status(fiber.StatusBadRequest).JSON(out)
+		}
+		return err
+	}
+
+	post.ID = param.ID
+	if err := h.service.Update(c.Context(), post.ToDomain()); err != nil {
+		return c.Error(fiber.StatusInternalServerError, "error updating post")
 	}
 
 	return c.SendStatus(fiber.StatusNoContent)

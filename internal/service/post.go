@@ -13,6 +13,7 @@ type postRepository interface {
 	Find(ctx context.Context, post uint) (domain.Post, error)
 	Insert(ctx context.Context, post domain.Post) error
 	Delete(ctx context.Context, id uint) error
+	Update(ctx context.Context, post domain.PostUpdate) error
 }
 
 type PostService struct {
@@ -64,6 +65,19 @@ func (s *PostService) Delete(ctx context.Context, id uint) error {
 			return domain.ErrNotFound
 		}
 		return fmt.Errorf("delete post by id: %w", err)
+	}
+
+	return nil
+}
+
+func (s *PostService) Update(ctx context.Context, post domain.PostUpdate) error {
+	err := s.repository.Update(ctx, post)
+
+	if err != nil {
+		if errors.Is(err, domain.ErrNotFound) {
+			return domain.ErrNotFound
+		}
+		return fmt.Errorf("update post: %w", err)
 	}
 
 	return nil

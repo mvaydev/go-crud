@@ -65,3 +65,24 @@ func (r *PostRepository) Delete(ctx context.Context, id uint) error {
 
 	return nil
 }
+
+func (r *PostRepository) Update(ctx context.Context, post domain.PostUpdate) error {
+	_, err := r.db.NamedExecContext(
+		ctx,
+		`UPDATE post
+		SET
+			title = IFNULL(:title, title),
+			body = IFNULL(:body, body)
+		WHERE id = :id`,
+		post,
+	)
+
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return domain.ErrNotFound
+		}
+		return fmt.Errorf("SQLitePostRepository.Update: %w", err)
+	}
+
+	return nil
+}
