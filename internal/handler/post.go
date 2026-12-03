@@ -117,6 +117,9 @@ func (h *PostHandler) Update(c fiber.Ctx) error {
 
 	post.ID = param.ID
 	if err := h.service.Update(c.Context(), post.ToDomain()); err != nil {
+		if errors.Is(err, domain.ErrNotFound) {
+			return c.Error(fiber.StatusNotFound, domain.ErrNotFound.Error())
+		}
 		return c.Error(fiber.StatusInternalServerError, "error updating post")
 	}
 

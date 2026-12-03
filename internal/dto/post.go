@@ -3,14 +3,14 @@ package dto
 import "github.com/mvaydev/go-crud/internal/domain"
 
 type CreatePostDTO struct {
-	Title string `json:"title" validate:"required,max=200"`
-	Body  string `json:"body" validate:"required,max=2500"`
+	Title string `json:"title" validate:"required,min=1,max=200"`
+	Body  string `json:"body" validate:"required,min=1,max=2500"`
 }
 
 type UpdatePostDTO struct {
 	ID    uint    `uri:"id"`
-	Title *string `json:"title" validate:"omitempty,max=200"`
-	Body  *string `json:"body" validate:"omitempty,max=2500"`
+	Title *string `json:"title" validate:"omitempty,min=1,max=200"`
+	Body  *string `json:"body" validate:"omitempty,min=1,max=2500"`
 }
 
 func (d *CreatePostDTO) ToDomain() domain.Post {

@@ -54,7 +54,7 @@ func (r *PostRepository) Insert(ctx context.Context, post domain.Post) error {
 }
 
 func (r *PostRepository) Delete(ctx context.Context, id uint) error {
-	_, err := r.db.ExecContext(ctx, "DELETE FROM post WHERE id = $1", id)
+	res, err := r.db.ExecContext(ctx, "DELETE FROM post WHERE id = $1", id)
 
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
@@ -63,11 +63,19 @@ func (r *PostRepository) Delete(ctx context.Context, id uint) error {
 		return fmt.Errorf("SQLitePostRepository.Delete: %w", err)
 	}
 
+	rows, err := res.RowsAffected()
+	if err != nil {
+		return fmt.Errorf("delete post rows affected: %w", err)
+	}
+	if rows == 0 {
+		return domain.ErrNotFound
+	}
+
 	return nil
 }
 
 func (r *PostRepository) Update(ctx context.Context, post domain.PostUpdate) error {
-	_, err := r.db.NamedExecContext(
+	res, err := r.db.NamedExecContext(
 		ctx,
 		`UPDATE post
 		SET
@@ -76,12 +84,16 @@ func (r *PostRepository) Update(ctx context.Context, post domain.PostUpdate) err
 		WHERE id = :id`,
 		post,
 	)
-
 	if err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-			return domain.ErrNotFound
-		}
-		return fmt.Errorf("SQLitePostRepository.Update: %w", err)
+		return fmt.Errorf("update post: %w", err)
+	}
+
+	rows, err := res.RowsAffected()
+	if err != nil {
+		return fmt.Errorf("update post rows affected: %w", err)
+	}
+	if rows == 0 {
+		return domain.ErrNotFound
 	}
 
 	return nil
