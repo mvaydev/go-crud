@@ -10,7 +10,7 @@ import (
 
 type postRepository interface {
 	List(context.Context) ([]domain.Post, error)
-	Find(context.Context, int) (domain.Post, error)
+	Find(context.Context, uint) (domain.Post, error)
 }
 
 type PostService struct {
@@ -31,7 +31,7 @@ func (s *PostService) GetAll(ctx context.Context) ([]domain.Post, error) {
 	return posts, nil
 }
 
-func (s *PostService) GetByID(ctx context.Context, id int) (domain.Post, error) {
+func (s *PostService) GetByID(ctx context.Context, id uint) (domain.Post, error) {
 	post, err := s.repository.Find(ctx, id)
 
 	if err != nil {

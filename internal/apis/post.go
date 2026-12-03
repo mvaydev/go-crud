@@ -3,7 +3,6 @@ package apis
 import (
 	"context"
 	"errors"
-	"strconv"
 
 	"github.com/gofiber/fiber/v3"
 	"github.com/mvaydev/go-crud/internal/domain"
@@ -12,7 +11,7 @@ import (
 
 type postService interface {
 	GetAll(context.Context) ([]domain.Post, error)
-	GetByID(context.Context, int) (domain.Post, error)
+	GetByID(context.Context, uint) (domain.Post, error)
 }
 
 type PostHandler struct {
@@ -37,24 +36,23 @@ func (h *PostHandler) HandleGetAll(c fiber.Ctx) error {
 }
 
 func (h *PostHandler) HandleGetByID(c fiber.Ctx) error {
-	errorMessage := "error fetching all posts"
+	param := struct {
+		ID uint `uri:"id"`
+	}{}
 
-	var id int
-	if parsedID, err := strconv.Atoi(c.Params("id")); err != nil {
-		return c.Error(fiber.ErrInternalServerError.Code, errorMessage)
-	} else {
-		id = parsedID
+	if err := c.Bind().URI(&param); err != nil {
+		return c.Error(fiber.ErrBadRequest.Code, "wrong id")
 	}
 
-	post, err := h.service.GetByID(c.Context(), id)
+	post, err := h.service.GetByID(c.Context(), param.ID)
 
 	if err != nil {
 		if errors.Is(err, domain.ErrNotFound) {
 			return c.Error(fiber.ErrNotFound.Code, domain.ErrNotFound.Error())
 		}
 
-		h.logger.Error(errorMessage, zap.Error(err))
-		return c.Error(fiber.ErrInternalServerError.Code, errorMessage)
+		h.logger.Error("error get post by id", zap.Error(err))
+		return c.Error(fiber.ErrInternalServerError.Code, fiber.ErrInternalServerError.Message)
 	}
 
 	return c.JSON(post)

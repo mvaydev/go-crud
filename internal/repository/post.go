@@ -29,7 +29,7 @@ func (r *SQLitePostRepository) List(ctx context.Context) ([]domain.Post, error) 
 	return posts, nil
 }
 
-func (r *SQLitePostRepository) Find(ctx context.Context, id int) (domain.Post, error) {
+func (r *SQLitePostRepository) Find(ctx context.Context, id uint) (domain.Post, error) {
 	var post domain.Post
 	err := r.db.GetContext(ctx, &post, "SELECT * FROM post WHERE id = $1", id)
 
