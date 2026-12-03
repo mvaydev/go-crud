@@ -5,6 +5,7 @@ import (
 	"os/signal"
 	"syscall"
 
+	"github.com/go-playground/validator/v10"
 	"github.com/gofiber/fiber/v3"
 	"github.com/jmoiron/sqlx"
 	"github.com/mvaydev/go-crud/internal/apis"
@@ -14,6 +15,14 @@ import (
 	"go.uber.org/zap"
 	_ "modernc.org/sqlite"
 )
+
+type structValidator struct {
+	validate *validator.Validate
+}
+
+func (v *structValidator) Validate(out any) error {
+	return v.validate.Struct(out)
+}
 
 func main() {
 	cfg := config.NewConfig()
@@ -28,7 +37,9 @@ func main() {
 
 	defer db.Close()
 
-	app := fiber.New()
+	app := fiber.New(fiber.Config{
+		StructValidator: &structValidator{validate: validator.New()},
+	})
 
 	postRepository := repository.NewSQLitePostRepository(db)
 	postService := service.NewPostService(postRepository)
@@ -36,9 +47,11 @@ func main() {
 	postGroup := app.Group("/post")
 	postGroup.Get("/", postHandler.HandleGetAll)
 	postGroup.Get("/:id", postHandler.HandleGetByID)
+	postGroup.Post("/", postHandler.HandleCreatePost)
 
 	// Start server in a goroutine
 	go func() {
+		logger.Info("Server started")
 		if err := app.Listen(cfg.Host); err != nil {
 			logger.Error("Starting server", zap.Error(err))
 		}

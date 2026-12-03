@@ -42,3 +42,13 @@ func (r *SQLitePostRepository) Find(ctx context.Context, id uint) (domain.Post, 
 
 	return post, nil
 }
+
+func (r *SQLitePostRepository) Insert(ctx context.Context, post domain.Post) error {
+	_, err := r.db.NamedExecContext(ctx, "INSERT INTO post (title, body) VALUES (:title, :body)", post)
+
+	if err != nil {
+		return fmt.Errorf("SQLitePostRepository.Insert: %w", err)
+	}
+
+	return nil
+}

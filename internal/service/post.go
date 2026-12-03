@@ -11,6 +11,7 @@ import (
 type postRepository interface {
 	List(context.Context) ([]domain.Post, error)
 	Find(context.Context, uint) (domain.Post, error)
+	Insert(context.Context, domain.Post) error
 }
 
 type PostService struct {
@@ -42,4 +43,14 @@ func (s *PostService) GetByID(ctx context.Context, id uint) (domain.Post, error)
 	}
 
 	return post, nil
+}
+
+func (s *PostService) Create(ctx context.Context, post domain.Post) error {
+	err := s.repository.Insert(ctx, post)
+
+	if err != nil {
+		return fmt.Errorf("create post: %w", err)
+	}
+
+	return nil
 }
