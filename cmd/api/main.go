@@ -70,6 +70,7 @@ func main() {
 	postGroup.Get("/", postHandler.HandleGetAll)
 	postGroup.Get("/:id", postHandler.HandleGetByID)
 	postGroup.Post("/", postHandler.HandleCreatePost)
+	postGroup.Delete("/:id", postHandler.HandleDeleteByID)
 
 	// Start server in a goroutine
 	go func() {

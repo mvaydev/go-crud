@@ -52,3 +52,16 @@ func (r *SQLitePostRepository) Insert(ctx context.Context, post domain.Post) err
 
 	return nil
 }
+
+func (r *SQLitePostRepository) Delete(ctx context.Context, id uint) error {
+	_, err := r.db.ExecContext(ctx, "DELETE FROM post WHERE id = $1", id)
+
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return domain.ErrNotFound
+		}
+		return fmt.Errorf("SQLitePostRepository.Delete: %w", err)
+	}
+
+	return nil
+}

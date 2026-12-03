@@ -12,9 +12,10 @@ import (
 )
 
 type postService interface {
-	GetAll(context.Context) ([]domain.Post, error)
-	GetByID(context.Context, uint) (domain.Post, error)
-	Create(context.Context, domain.Post) error
+	GetAll(ctx context.Context) ([]domain.Post, error)
+	GetByID(ctx context.Context, id uint) (domain.Post, error)
+	Create(ctx context.Context, post domain.Post) error
+	Delete(ctx context.Context, id uint) error
 }
 
 type PostHandler struct {
@@ -72,4 +73,26 @@ func (h *PostHandler) HandleCreatePost(c fiber.Ctx) error {
 	}
 
 	return c.SendStatus(fiber.StatusCreated)
+}
+
+func (h *PostHandler) HandleDeleteByID(c fiber.Ctx) error {
+	param := struct {
+		ID uint `uri:"id"`
+	}{}
+
+	if err := c.Bind().URI(&param); err != nil {
+		return c.Error(fiber.StatusBadRequest, "Wrong ID")
+	}
+
+	err := h.service.Delete(c.Context(), param.ID)
+
+	if err != nil {
+		if errors.Is(err, domain.ErrNotFound) {
+			return c.Error(fiber.StatusNotFound, domain.ErrNotFound.Error())
+		}
+
+		return err
+	}
+
+	return c.SendStatus(fiber.StatusNoContent)
 }
