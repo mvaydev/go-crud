@@ -2,7 +2,6 @@ package handler
 
 import (
 	"context"
-	"errors"
 	"fmt"
 
 	"github.com/gofiber/fiber/v3"
@@ -38,25 +37,17 @@ func (h *PostHandler) GetAll(c fiber.Ctx) error {
 }
 
 func (h *PostHandler) GetByID(c fiber.Ctx) error {
-	param := struct {
-		ID uint `uri:"id"`
-	}{}
-
-	if err := c.Bind().URI(&param); err != nil {
-		return c.Error(fiber.StatusBadRequest, "Wrong ID")
-	}
-
-	post, err := h.service.GetByID(c.Context(), param.ID)
+	id, err := util.ParseID(c)
 
 	if err != nil {
-		if errors.Is(err, domain.ErrNotFound) {
-			return c.Error(fiber.StatusNotFound, domain.ErrNotFound.Error())
-		}
-
 		return err
 	}
 
-	return c.JSON(post)
+	if post, err := h.service.GetByID(c.Context(), id); err != nil {
+		return fmt.Errorf("fetching post by id: %w", err)
+	} else {
+		return c.JSON(post)
+	}
 }
 
 func (h *PostHandler) Create(c fiber.Ctx) error {
@@ -70,42 +61,32 @@ func (h *PostHandler) Create(c fiber.Ctx) error {
 	}
 
 	if err := h.service.Create(c.Context(), post.ToDomain()); err != nil {
-		return c.Error(fiber.StatusInternalServerError, "error creating post")
+		return fmt.Errorf("creating post: %w", err)
 	}
 
 	return c.SendStatus(fiber.StatusCreated)
 }
 
 func (h *PostHandler) Delete(c fiber.Ctx) error {
-	param := struct {
-		ID uint `uri:"id"`
-	}{}
-
-	if err := c.Bind().URI(&param); err != nil {
-		return c.Error(fiber.StatusBadRequest, "Wrong ID")
-	}
-
-	err := h.service.Delete(c.Context(), param.ID)
+	id, err := util.ParseID(c)
 
 	if err != nil {
-		if errors.Is(err, domain.ErrNotFound) {
-			return c.Error(fiber.StatusNotFound, domain.ErrNotFound.Error())
-		}
-
 		return err
+	}
+
+	if err := h.service.Delete(c.Context(), id); err != nil {
+		return fmt.Errorf("deleting post: %w", err)
 	}
 
 	return c.SendStatus(fiber.StatusNoContent)
 }
 
 func (h *PostHandler) Update(c fiber.Ctx) error {
-	param := struct {
-		ID uint `uri:"id"`
-	}{}
 	post := dto.UpdatePostDTO{}
+	id, err := util.ParseID(c)
 
-	if err := c.Bind().URI(&param); err != nil {
-		return c.Error(fiber.StatusBadRequest, "Wrong ID")
+	if err != nil {
+		return err
 	}
 
 	if err := c.Bind().Body(&post); err != nil {
@@ -115,12 +96,9 @@ func (h *PostHandler) Update(c fiber.Ctx) error {
 		return err
 	}
 
-	post.ID = param.ID
+	post.ID = id
 	if err := h.service.Update(c.Context(), post.ToDomain()); err != nil {
-		if errors.Is(err, domain.ErrNotFound) {
-			return c.Error(fiber.StatusNotFound, domain.ErrNotFound.Error())
-		}
-		return c.Error(fiber.StatusInternalServerError, "error updating post")
+		return fmt.Errorf("updating post: %w", err)
 	}
 
 	return c.SendStatus(fiber.StatusNoContent)

@@ -10,6 +10,7 @@ import (
 	"github.com/gofiber/fiber/v3"
 	"github.com/jmoiron/sqlx"
 	"github.com/mvaydev/go-crud/internal/config"
+	"github.com/mvaydev/go-crud/internal/domain"
 	"github.com/mvaydev/go-crud/internal/handler"
 	"github.com/mvaydev/go-crud/internal/repository/sqlite"
 	"github.com/mvaydev/go-crud/internal/service"
@@ -45,10 +46,14 @@ func main() {
 			message := "Internal Server Error"
 
 			var e *fiber.Error
-			if errors.As(err, &e) && e != nil {
+			switch {
+			case errors.As(err, &e) && e != nil:
 				code = e.Code
 				message = e.Message
-			} else {
+			case errors.Is(err, domain.ErrNotFound):
+				code = fiber.StatusNotFound
+				message = domain.ErrNotFound.Error()
+			default:
 				logger.Error(
 					"unhandled error",
 					zap.String("path", ctx.Path()),

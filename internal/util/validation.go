@@ -23,3 +23,13 @@ func MapValidationErrors(err error) fiber.Map {
 
 	return nil
 }
+
+func ParseID(c fiber.Ctx) (uint, error) {
+	var param struct {
+		ID uint `uri:"id"`
+	}
+	if err := c.Bind().URI(&param); err != nil || param.ID == 0 {
+		return 0, fiber.NewError(fiber.StatusBadRequest, "invalid id")
+	}
+	return param.ID, nil
+}
