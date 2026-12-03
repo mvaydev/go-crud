@@ -12,6 +12,7 @@ import (
 	"github.com/mvaydev/go-crud/internal/config"
 	"github.com/mvaydev/go-crud/internal/repository"
 	"github.com/mvaydev/go-crud/internal/service"
+	"github.com/mvaydev/go-crud/internal/utils"
 	"go.uber.org/zap"
 	_ "modernc.org/sqlite"
 )
@@ -28,7 +29,7 @@ func main() {
 	cfg := config.NewConfig()
 	db, err := sqlx.Connect(cfg.DBDriver, cfg.DBString)
 
-	logger, _ := zap.NewDevelopment()
+	logger, _ := zap.NewProduction()
 	defer logger.Sync()
 
 	if err != nil {
@@ -39,6 +40,7 @@ func main() {
 
 	app := fiber.New(fiber.Config{
 		StructValidator: &structValidator{validate: validator.New()},
+		ErrorHandler:    utils.NewJSONErrorHandler(logger),
 	})
 
 	postRepository := repository.NewSQLitePostRepository(db)

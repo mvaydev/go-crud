@@ -3,6 +3,7 @@ package apis
 import (
 	"context"
 	"errors"
+	"fmt"
 
 	"github.com/go-playground/validator/v10"
 	"github.com/gofiber/fiber/v3"
@@ -29,9 +30,7 @@ func (h *PostHandler) HandleGetAll(c fiber.Ctx) error {
 	posts, err := h.service.GetAll(c.Context())
 
 	if err != nil {
-		msg := "error fetching all posts"
-		h.logger.Error(msg, zap.Error(err))
-		return c.Error(fiber.ErrInternalServerError.Code, msg)
+		return fmt.Errorf("fetching all posts: %w", err)
 	}
 
 	return c.JSON(posts)
@@ -43,18 +42,18 @@ func (h *PostHandler) HandleGetByID(c fiber.Ctx) error {
 	}{}
 
 	if err := c.Bind().URI(&param); err != nil {
-		return c.Error(fiber.ErrBadRequest.Code, "wrong id")
+		return c.Error(fiber.StatusBadRequest, "wrong id")
 	}
 
 	post, err := h.service.GetByID(c.Context(), param.ID)
 
 	if err != nil {
 		if errors.Is(err, domain.ErrNotFound) {
-			return c.Error(fiber.ErrNotFound.Code, domain.ErrNotFound.Error())
+			return c.Error(fiber.StatusNotFound, domain.ErrNotFound.Error())
 		}
 
 		h.logger.Error("error get post by id", zap.Error(err))
-		return c.Error(fiber.ErrInternalServerError.Code, fiber.ErrInternalServerError.Message)
+		return err
 	}
 
 	return c.JSON(post)
