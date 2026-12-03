@@ -2,6 +2,8 @@ package repository
 
 import (
 	"context"
+	"database/sql"
+	"errors"
 	"fmt"
 
 	"github.com/jmoiron/sqlx"
@@ -25,4 +27,18 @@ func (r *SQLitePostRepository) List(ctx context.Context) ([]domain.Post, error) 
 	}
 
 	return posts, nil
+}
+
+func (r *SQLitePostRepository) Find(ctx context.Context, id int) (domain.Post, error) {
+	var post domain.Post
+	err := r.db.GetContext(ctx, &post, "SELECT * FROM post WHERE id = $1", id)
+
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return post, domain.ErrNotFound
+		}
+		return post, fmt.Errorf("SQLitePostRepository.Find: %w", err)
+	}
+
+	return post, nil
 }

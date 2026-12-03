@@ -35,6 +35,7 @@ func main() {
 	postHandler := apis.NewPostHandler(postService, logger)
 	postGroup := app.Group("/post")
 	postGroup.Get("/", postHandler.HandleGetAll)
+	postGroup.Get("/:id", postHandler.HandleGetByID)
 
 	// Start server in a goroutine
 	go func() {

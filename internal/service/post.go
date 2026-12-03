@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"github.com/mvaydev/go-crud/internal/domain"
@@ -9,6 +10,7 @@ import (
 
 type postRepository interface {
 	List(context.Context) ([]domain.Post, error)
+	Find(context.Context, int) (domain.Post, error)
 }
 
 type PostService struct {
@@ -27,4 +29,17 @@ func (s *PostService) GetAll(ctx context.Context) ([]domain.Post, error) {
 	}
 
 	return posts, nil
+}
+
+func (s *PostService) GetByID(ctx context.Context, id int) (domain.Post, error) {
+	post, err := s.repository.Find(ctx, id)
+
+	if err != nil {
+		if errors.Is(err, domain.ErrNotFound) {
+			return post, domain.ErrNotFound
+		}
+		return post, fmt.Errorf("get post by id: %w", err)
+	}
+
+	return post, nil
 }
