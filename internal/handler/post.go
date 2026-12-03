@@ -38,7 +38,6 @@ func (h *PostHandler) GetAll(c fiber.Ctx) error {
 
 func (h *PostHandler) GetByID(c fiber.Ctx) error {
 	id, err := util.ParseID(c)
-
 	if err != nil {
 		return err
 	}
@@ -52,7 +51,6 @@ func (h *PostHandler) GetByID(c fiber.Ctx) error {
 
 func (h *PostHandler) Create(c fiber.Ctx) error {
 	post := dto.CreatePostDTO{}
-
 	if err := c.Bind().Body(&post); err != nil {
 		if out := util.MapValidationErrors(err); out != nil {
 			return c.Status(fiber.StatusBadRequest).JSON(out)
@@ -69,7 +67,6 @@ func (h *PostHandler) Create(c fiber.Ctx) error {
 
 func (h *PostHandler) Delete(c fiber.Ctx) error {
 	id, err := util.ParseID(c)
-
 	if err != nil {
 		return err
 	}
@@ -84,7 +81,6 @@ func (h *PostHandler) Delete(c fiber.Ctx) error {
 func (h *PostHandler) Update(c fiber.Ctx) error {
 	post := dto.UpdatePostDTO{}
 	id, err := util.ParseID(c)
-
 	if err != nil {
 		return err
 	}
@@ -96,8 +92,7 @@ func (h *PostHandler) Update(c fiber.Ctx) error {
 		return err
 	}
 
-	post.ID = id
-	if err := h.service.Update(c.Context(), post.ToDomain()); err != nil {
+	if err := h.service.Update(c.Context(), post.ToDomain(id)); err != nil {
 		return fmt.Errorf("updating post: %w", err)
 	}
 

@@ -8,7 +8,6 @@ type CreatePostDTO struct {
 }
 
 type UpdatePostDTO struct {
-	ID    uint    `uri:"id"`
 	Title *string `json:"title" validate:"omitempty,min=1,max=200"`
 	Body  *string `json:"body" validate:"omitempty,min=1,max=2500"`
 }
@@ -20,9 +19,9 @@ func (d *CreatePostDTO) ToDomain() domain.Post {
 	}
 }
 
-func (d *UpdatePostDTO) ToDomain() domain.PostUpdate {
+func (d *UpdatePostDTO) ToDomain(id uint) domain.PostUpdate {
 	return domain.PostUpdate{
-		ID:    d.ID,
+		ID:    id,
 		Title: d.Title,
 		Body:  d.Body,
 	}
