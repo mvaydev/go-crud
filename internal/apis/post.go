@@ -8,7 +8,6 @@ import (
 	"github.com/go-playground/validator/v10"
 	"github.com/gofiber/fiber/v3"
 	"github.com/mvaydev/go-crud/internal/domain"
-	"go.uber.org/zap"
 )
 
 type postService interface {
@@ -19,11 +18,10 @@ type postService interface {
 
 type PostHandler struct {
 	service postService
-	logger  *zap.Logger
 }
 
-func NewPostHandler(service postService, logger *zap.Logger) *PostHandler {
-	return &PostHandler{service: service, logger: logger}
+func NewPostHandler(service postService) *PostHandler {
+	return &PostHandler{service: service}
 }
 
 func (h *PostHandler) HandleGetAll(c fiber.Ctx) error {
@@ -42,7 +40,7 @@ func (h *PostHandler) HandleGetByID(c fiber.Ctx) error {
 	}{}
 
 	if err := c.Bind().URI(&param); err != nil {
-		return c.Error(fiber.StatusBadRequest, "wrong id")
+		return c.Error(fiber.StatusBadRequest, "Wrong ID")
 	}
 
 	post, err := h.service.GetByID(c.Context(), param.ID)
@@ -52,7 +50,6 @@ func (h *PostHandler) HandleGetByID(c fiber.Ctx) error {
 			return c.Error(fiber.StatusNotFound, domain.ErrNotFound.Error())
 		}
 
-		h.logger.Error("error get post by id", zap.Error(err))
 		return err
 	}
 

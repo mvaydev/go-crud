@@ -45,7 +45,7 @@ func main() {
 
 	postRepository := repository.NewSQLitePostRepository(db)
 	postService := service.NewPostService(postRepository)
-	postHandler := apis.NewPostHandler(postService, logger)
+	postHandler := apis.NewPostHandler(postService)
 	postGroup := app.Group("/post")
 	postGroup.Get("/", postHandler.HandleGetAll)
 	postGroup.Get("/:id", postHandler.HandleGetByID)
