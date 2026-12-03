@@ -5,10 +5,10 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/go-playground/validator/v10"
 	"github.com/gofiber/fiber/v3"
 	"github.com/mvaydev/go-crud/internal/domain"
 	"github.com/mvaydev/go-crud/internal/dto"
+	"github.com/mvaydev/go-crud/internal/util"
 )
 
 type postService interface {
@@ -61,16 +61,8 @@ func (h *PostHandler) HandleCreatePost(c fiber.Ctx) error {
 	post := dto.CreatePostDTO{}
 
 	if err := c.Bind().Body(&post); err != nil {
-		var validationErrors validator.ValidationErrors
-		if errors.As(err, &validationErrors) {
-			out := make([]fiber.Map, 0, len(validationErrors))
-			for _, e := range validationErrors {
-				out = append(out, fiber.Map{
-					"field": e.Field(),
-					"rule":  e.Tag(),
-				})
-			}
-			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"errors": out})
+		if out := util.MapValidationErrors(err); out != nil {
+			return c.Status(fiber.StatusBadRequest).JSON(out)
 		}
 		return err
 	}

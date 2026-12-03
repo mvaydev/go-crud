@@ -73,7 +73,6 @@ func main() {
 
 	// Start server in a goroutine
 	go func() {
-		logger.Info("Server started")
 		if err := app.Listen(cfg.Host); err != nil {
 			logger.Error("Starting server", zap.Error(err))
 		}
