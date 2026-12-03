@@ -1,4 +1,4 @@
-package apis
+package handler
 
 import (
 	"context"
@@ -8,6 +8,7 @@ import (
 	"github.com/go-playground/validator/v10"
 	"github.com/gofiber/fiber/v3"
 	"github.com/mvaydev/go-crud/internal/domain"
+	"github.com/mvaydev/go-crud/internal/dto"
 )
 
 type postService interface {
@@ -57,7 +58,7 @@ func (h *PostHandler) HandleGetByID(c fiber.Ctx) error {
 }
 
 func (h *PostHandler) HandleCreatePost(c fiber.Ctx) error {
-	post := createPostDTO{}
+	post := dto.CreatePostDTO{}
 
 	if err := c.Bind().Body(&post); err != nil {
 		var validationErrors validator.ValidationErrors

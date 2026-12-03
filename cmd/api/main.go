@@ -8,8 +8,8 @@ import (
 	"github.com/go-playground/validator/v10"
 	"github.com/gofiber/fiber/v3"
 	"github.com/jmoiron/sqlx"
-	"github.com/mvaydev/go-crud/internal/apis"
 	"github.com/mvaydev/go-crud/internal/config"
+	"github.com/mvaydev/go-crud/internal/handler"
 	"github.com/mvaydev/go-crud/internal/repository"
 	"github.com/mvaydev/go-crud/internal/service"
 	"github.com/mvaydev/go-crud/internal/utils"
@@ -45,7 +45,7 @@ func main() {
 
 	postRepository := repository.NewSQLitePostRepository(db)
 	postService := service.NewPostService(postRepository)
-	postHandler := apis.NewPostHandler(postService)
+	postHandler := handler.NewPostHandler(postService)
 	postGroup := app.Group("/post")
 	postGroup.Get("/", postHandler.HandleGetAll)
 	postGroup.Get("/:id", postHandler.HandleGetByID)
